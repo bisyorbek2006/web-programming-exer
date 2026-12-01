@@ -26,6 +26,10 @@ year is selected with a required Year 1–4 radio group.
 To check the production build, run `npm run build`.
 To run the interaction tests, run `npm test`.
 
+The production build is published at
+`https://bisyorbek2006.github.io/web-programming-exer/student-profile-editor/build/`.
+Rebuild after changing the app so the published version stays up to date.
+
 ## Where to look
 
 - `src/main.jsx` starts React and displays the `App` component.
