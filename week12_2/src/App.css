@@ -1,0 +1,27 @@
+main { display: grid; grid-template-columns: 92px 1fr; min-height: 100vh; }
+.rail { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 28px 0; background: #171a26; color: #dfe4ff; }
+.mark { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid #6d74a8; color: #fff; text-decoration: none; font: 800 .78rem Georgia, serif; }
+.rail span { writing-mode: vertical-rl; font-size: .64rem; letter-spacing: .18em; }
+.workspace { width: min(900px, calc(100% - 48px)); margin: 0 auto; padding: 54px 0; }
+.workspace header { display: flex; justify-content: space-between; align-items: end; }
+.eyebrow { margin: 0 0 8px; color: #777c91; font-size: .68rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+h1 { margin: 0; font: 500 clamp(3rem, 7vw, 5.5rem)/.95 Georgia, serif; letter-spacing: -.05em; }
+.progress { width: 160px; }
+.progress strong { display: block; margin-bottom: 8px; text-align: right; font: 500 1.3rem Georgia, serif; }
+.progress div { height: 5px; background: #dddcd4; }.progress div span { display: block; height: 100%; background: #6c73a7; transition: width 180ms ease; }
+.task-form { margin: 44px 0 18px; }
+.task-form label { display: block; margin-bottom: 7px; color: #777c91; font-size: .72rem; font-weight: 800; }
+.task-form div { display: grid; grid-template-columns: 1fr auto; border-bottom: 1px solid #171a26; }
+.task-form input { min-width: 0; height: 58px; border: 0; outline: 0; background: transparent; font: 500 1.25rem Georgia, serif; }
+.task-form button { align-self: center; height: 42px; border: 0; border-radius: 999px; background: #171a26; color: #fff; padding: 0 18px; font-weight: 800; cursor: pointer; }
+.summary { display: flex; justify-content: space-between; color: #777c91; font-size: .72rem; border-bottom: 1px solid #d8d6ce; }
+.summary span { padding-bottom: 10px; }
+.task-list { list-style: none; margin: 0; padding: 0; }
+.task-list li { display: grid; grid-template-columns: 32px 1fr 32px; align-items: center; min-height: 72px; border-bottom: 1px solid #d8d6ce; }
+.check { width: 22px; height: 22px; border: 1px solid #999aaa; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
+.done .check { border-color: #6c73a7; background: #6c73a7; }
+.task-title { font: 500 1.05rem Georgia, serif; }
+.done .task-title { color: #9a9a92; text-decoration: line-through; }
+.delete { width: 32px; height: 32px; border: 0; background: transparent; color: #777c91; font-size: 1.3rem; cursor: pointer; }
+.empty { padding: 24px 0; color: #777c91; }
+@media (max-width: 620px) { main { grid-template-columns: 64px 1fr; } .workspace { width: calc(100% - 32px); } .workspace header { align-items: start; } .progress { width: 90px; } }
