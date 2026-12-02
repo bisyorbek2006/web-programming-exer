@@ -108,9 +108,8 @@
       border: 1px solid rgb(255 255 255 / 27%);
       border-radius: 50%;
       background: rgb(255 255 255 / 8%);
-      color: #f0bc91;
-      font: 500 5rem/1 Georgia, "Times New Roman", serif;
-      letter-spacing: -.08em;
+      object-fit: cover;
+      object-position: center;
     }
 
     section { scroll-margin-top: 24px; }
@@ -202,7 +201,7 @@
 
     @media (max-width: 700px) {
       .hero { grid-template-columns: 1fr; gap: 28px; }
-      .monogram { width: 120px; justify-self: start; font-size: 3.5rem; }
+      .monogram { width: 120px; justify-self: start; }
       .about { grid-template-columns: 1fr; gap: 16px; padding: 52px 0 44px; }
       .projects-heading { align-items: start; flex-direction: column; }
     }
@@ -242,7 +241,7 @@
             <a class="github-link" href="https://github.com/bisyorbek2006" target="_blank" rel="noopener noreferrer">Find me on GitHub ↗</a>
           </div>
         </div>
-        <div class="monogram" aria-hidden="true">B.</div>
+        <img class="monogram" src="assets/profile.avif" alt="Bisyorbek" width="190" height="190">
       </section>
 
       <section class="about" id="about" aria-labelledby="about-title">
