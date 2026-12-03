@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1f4a3d" />
+    <meta name="description" content="Bisyorbek's React portfolio for Web Programming Week 13.2." />
+    <title>Bisyorbek | Web Developer</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      const redirect = sessionStorage.getItem('week13-route')
+      if (redirect) {
+        sessionStorage.removeItem('week13-route')
+        history.replaceState(null, '', redirect)
+      }
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

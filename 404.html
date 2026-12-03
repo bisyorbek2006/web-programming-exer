@@ -40,7 +40,16 @@
     </section>
   </main>
   <script>
-    document.querySelector("#missing-path").textContent = window.location.pathname;
+    const routeBase = '/web-programming-exer/week13_2/build/'
+    const routeMarker = '/week13_2/build/'
+
+    if (window.location.pathname.includes(routeMarker)) {
+      const route = window.location.pathname.slice(window.location.pathname.indexOf(routeMarker) + routeMarker.length)
+      sessionStorage.setItem('week13-route', '/' + route + window.location.search + window.location.hash)
+      window.location.replace(window.location.origin + routeBase)
+    } else {
+      document.querySelector('#missing-path').textContent = window.location.pathname
+    }
   </script>
 </body>
 </html>
