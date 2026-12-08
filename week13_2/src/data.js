@@ -1,3 +1,8 @@
+const courseUrl = (path) => {
+  const base = new URL(import.meta.env.BASE_URL, window.location.origin)
+  return new URL(`../../${path}`, base).pathname
+}
+
 export const projects = [
   {
     id: 'book-finder',
@@ -6,7 +11,7 @@ export const projects = [
     summary: 'Search the Open Library catalog for titles, authors, and cover art.',
     description: 'A JavaScript search experience that retrieves live book data and presents useful results with a clear, responsive interface.',
     technologies: ['JavaScript', 'Fetch API', 'Responsive CSS'],
-    liveUrl: '../week7/index.html',
+    liveUrl: courseUrl('week7/index.html'),
     sourceUrl: 'https://github.com/bisyorbek2006/web-programming-exer/tree/main/week7',
   },
   {
@@ -16,7 +21,7 @@ export const projects = [
     summary: 'Add and remove tasks with keyboard-friendly interactions.',
     description: 'A DOM exercise that explores event handling, dynamic list updates, and focused keyboard use.',
     technologies: ['JavaScript', 'DOM', 'Accessibility'],
-    liveUrl: '../week4_2/exercises/03-interactive-to-do-list.html',
+    liveUrl: courseUrl('week4_2/exercises/03-interactive-to-do-list.html'),
     sourceUrl: 'https://github.com/bisyorbek2006/web-programming-exer/tree/main/week4_2',
   },
   {
@@ -26,7 +31,7 @@ export const projects = [
     summary: 'A registration form with accessible field-level validation.',
     description: 'A form redesign that gives users clear feedback and makes it easy to recover from validation errors.',
     technologies: ['HTML', 'CSS', 'Form validation'],
-    liveUrl: '../week8_2/index.html',
+    liveUrl: courseUrl('week8_2/index.html'),
     sourceUrl: 'https://github.com/bisyorbek2006/web-programming-exer/tree/main/week8_2',
   },
   {
@@ -36,7 +41,7 @@ export const projects = [
     summary: 'Practice keyboard navigation, visible focus, and clear control names.',
     description: 'An accessibility lab for inspecting and improving the way interactive pages work without a mouse.',
     technologies: ['Accessibility', 'Keyboard', 'Semantic HTML'],
-    liveUrl: '../week9_1/labs/01-keyboard-access.html',
+    liveUrl: courseUrl('week9_1/labs/01-keyboard-access.html'),
     sourceUrl: 'https://github.com/bisyorbek2006/web-programming-exer/tree/main/week9_1/labs',
   },
   {
@@ -46,7 +51,7 @@ export const projects = [
     summary: 'Edit profile details and preview reusable React components live.',
     description: 'A React interface that demonstrates controlled inputs and live component composition.',
     technologies: ['React', 'State', 'Reusable components'],
-    liveUrl: '../student-profile-editor/build/',
+    liveUrl: courseUrl('student-profile-editor/build/'),
     sourceUrl: 'https://github.com/bisyorbek2006/web-programming-exer/tree/main/student-profile-editor',
   },
   {
@@ -56,7 +61,7 @@ export const projects = [
     summary: 'Display member cards through reusable React components and props.',
     description: 'A profile directory that separates data from presentation and demonstrates prop-driven rendering.',
     technologies: ['React', 'Props', 'Component reuse'],
-    liveUrl: '../week11_2/build/',
+    liveUrl: courseUrl('week11_2/build/'),
     sourceUrl: 'https://github.com/bisyorbek2006/web-programming-exer/tree/main/week11_2',
   },
   {
@@ -66,7 +71,7 @@ export const projects = [
     summary: 'Track focus sessions with React state and interactive controls.',
     description: 'An interactive focus timer that uses useState to manage session progress and prompts.',
     technologies: ['React', 'useState', 'UI state'],
-    liveUrl: '../week12_1/build/',
+    liveUrl: courseUrl('week12_1/build/'),
     sourceUrl: 'https://github.com/bisyorbek2006/web-programming-exer/tree/main/week12_1',
   },
   {
@@ -76,7 +81,7 @@ export const projects = [
     summary: 'Add, complete, filter, and delete tasks in a stateful board.',
     description: 'A React task application with state management for actions, filtering, and progress.',
     technologies: ['React', 'useState', 'Filtering'],
-    liveUrl: '../week12_2/build/',
+    liveUrl: courseUrl('week12_2/build/'),
     sourceUrl: 'https://github.com/bisyorbek2006/web-programming-exer/tree/main/week12_2',
   },
   {
@@ -86,7 +91,7 @@ export const projects = [
     summary: 'A controlled course form with validation and submission feedback.',
     description: 'A React form exercise that uses controlled inputs, validation, reset behavior, and accessible status feedback.',
     technologies: ['React', 'Controlled forms', 'Validation'],
-    liveUrl: '../week13_1/build/',
+    liveUrl: courseUrl('week13_1/build/'),
     sourceUrl: 'https://github.com/bisyorbek2006/web-programming-exer/tree/main/week13_1',
   },
 ]
