@@ -112,6 +112,93 @@
       object-position: center;
     }
 
+    .featured-project {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: clamp(32px, 7vw, 78px);
+      align-items: center;
+      overflow: hidden;
+      margin-top: 24px;
+      padding: clamp(30px, 6vw, 68px);
+      border: 1px solid #d5ded5;
+      border-radius: 25px;
+      background:
+        radial-gradient(ellipse at 2% 100%, rgb(213 134 91 / 15%), transparent 22rem),
+        linear-gradient(125deg, #e8eee6, #f8f2e8 70%);
+    }
+    .featured-project-copy { position: relative; z-index: 1; }
+    .featured-project-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 20px;
+      color: var(--green);
+      font-size: .73rem;
+      font-weight: 850;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .featured-project-label span { color: #b86f43; font-size: 1.05rem; }
+    .featured-project h2 {
+      margin: 0;
+      font: 500 clamp(2.6rem, 6vw, 4.7rem)/.99 Georgia, "Times New Roman", serif;
+      letter-spacing: -.055em;
+    }
+    .featured-project h2 span { color: var(--green); font-style: italic; }
+    .featured-project-description {
+      max-width: 52ch;
+      margin: 22px 0 25px;
+      color: #53645b;
+      font-size: .98rem;
+    }
+    .featured-project-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      min-height: 50px;
+      padding: 0 19px;
+      border-radius: 9px;
+      background: var(--green);
+      color: #fffefa;
+      font-size: .88rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+    .featured-project-button:hover { transform: translateY(-2px); background: #193f32; }
+    .featured-project-button span { color: #f0bc91; font-size: 1.05rem; }
+    .featured-project-note { margin: 14px 0 0; color: var(--muted); font-size: .78rem; }
+    .trip-preview {
+      position: relative;
+      padding: clamp(22px, 4vw, 34px);
+      border: 1px solid rgb(255 255 255 / 13%);
+      border-radius: 20px;
+      background: #244b3e;
+      color: #fffefa;
+      box-shadow: 0 22px 48px rgb(34 53 43 / 17%);
+      transform: rotate(1.5deg);
+    }
+    .trip-preview-top { display: flex; align-items: center; gap: 10px; color: #c6d9cd; font-size: .63rem; font-weight: 850; letter-spacing: .12em; }
+    .trip-preview-mark { color: #f0bc91; font-size: 1.15rem; }
+    .trip-preview-dot { width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: #f0bc91; }
+    .trip-preview-kicker { margin: 27px 0 15px; color: #fffefa; font: 500 clamp(1.25rem, 2.5vw, 1.7rem)/1.2 Georgia, "Times New Roman", serif; }
+    .trip-feature {
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-top: 1px solid rgb(255 255 255 / 16%);
+    }
+    .trip-feature-number { color: #f0bc91; font-size: .68rem; font-weight: 800; }
+    .trip-feature strong, .trip-feature small { display: block; }
+    .trip-feature strong { font-size: .88rem; }
+    .trip-feature small { margin-top: 2px; color: #c6d9cd; font-size: .72rem; }
+    .trip-feature-arrow { color: #f0bc91; }
+    .trip-preview-foot { margin: 10px 0 0; color: #c6d9cd; font-size: .72rem; }
+    .trip-preview-foot span { margin-right: 6px; color: #f0bc91; font-size: .6rem; }
+
     section { scroll-margin-top: 24px; }
     .about {
       display: grid;
@@ -202,6 +289,8 @@
     @media (max-width: 700px) {
       .hero { grid-template-columns: 1fr; gap: 28px; }
       .monogram { width: 120px; justify-self: start; }
+      .featured-project { grid-template-columns: 1fr; gap: 34px; }
+      .trip-preview { transform: none; }
       .about { grid-template-columns: 1fr; gap: 16px; padding: 52px 0 44px; }
       .projects-heading { align-items: start; flex-direction: column; }
     }
@@ -224,6 +313,7 @@
     <header class="topbar">
       <a class="brand" href="#home">BISYORBEK · PORTFOLIO</a>
       <nav aria-label="Main navigation">
+        <a href="#group-project">Group project</a>
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
         <a href="https://github.com/bisyorbek2006" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
@@ -242,6 +332,40 @@
           </div>
         </div>
         <img class="monogram" src="assets/profile.avif" alt="Bisyorbek" width="190" height="190">
+      </section>
+
+      <section class="featured-project" id="group-project" aria-labelledby="group-project-title">
+        <div class="featured-project-copy">
+          <p class="featured-project-label"><span aria-hidden="true">✦</span> Featured group project</p>
+          <h2 id="group-project-title">Make the trip.<br><span>Not the spreadsheet.</span></h2>
+          <p class="featured-project-description">A shared travel planner built to help groups turn a destination idea into one clear plan. Organize what to do each day, keep an eye on costs, and get ready to go with a packing list.</p>
+          <a class="featured-project-button" href="https://muso081.github.io/Travel/index.html" target="_blank" rel="noopener noreferrer">Explore the Travel Planner <span aria-hidden="true">↗</span></a>
+          <p class="featured-project-note">A group project · Plan together, travel better</p>
+        </div>
+        <div class="trip-preview" aria-label="Travel Planner features">
+          <div class="trip-preview-top">
+            <span class="trip-preview-mark" aria-hidden="true">✈</span>
+            <span>YOUR NEXT ADVENTURE</span>
+            <span class="trip-preview-dot" aria-hidden="true"></span>
+          </div>
+          <p class="trip-preview-kicker">One trip. One shared plan.</p>
+          <div class="trip-feature">
+            <span class="trip-feature-number">01</span>
+            <span><strong>Itinerary</strong><small>Map out every day</small></span>
+            <span class="trip-feature-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="trip-feature">
+            <span class="trip-feature-number">02</span>
+            <span><strong>Budget</strong><small>Know what it will cost</small></span>
+            <span class="trip-feature-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="trip-feature">
+            <span class="trip-feature-number">03</span>
+            <span><strong>Packing</strong><small>Bring what you need</small></span>
+            <span class="trip-feature-arrow" aria-hidden="true">↗</span>
+          </div>
+          <p class="trip-preview-foot"><span aria-hidden="true">●</span> Made for the whole group</p>
+        </div>
       </section>
 
       <section class="about" id="about" aria-labelledby="about-title">
@@ -353,12 +477,6 @@
             <h3>Fieldnotes Registration</h3>
             <p>A controlled course form with validation, submission feedback, and reset behavior.</p>
             <div class="project-links"><a href="../week13_1/build/">Try the project →</a><a href="https://github.com/bisyorbek2006/web-programming-exer/tree/main/week13_1">View source ↗</a></div>
-          </article>
-          <article class="project">
-            <div class="project-top"><span class="week-tag">Travel planning · Web app</span><span class="project-icon" aria-hidden="true">✈</span></div>
-            <h3>Travel Planner</h3>
-            <p>Plan a trip with a day-by-day itinerary, budget, and packing list, all in one place.</p>
-            <div class="project-links"><a href="https://muso081.github.io/Travel/index.html" target="_blank" rel="noopener noreferrer">Visit the project ↗</a></div>
           </article>
         </div>
       </section>
