@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loading portfolio...</title>
+  </head>
+  <body>
+    <script>
+      const requestedPath = window.location.pathname
+      const appMarker = '/week13_2/build'
+      const markerIndex = requestedPath.indexOf(appMarker)
+
+      if (markerIndex >= 0) {
+        const route = requestedPath.slice(markerIndex + appMarker.length) || '/'
+        sessionStorage.setItem('week13-route', route)
+        window.location.replace(requestedPath.slice(0, markerIndex + appMarker.length) + '/')
+      } else {
+        window.location.replace('/web-programming-exer/week13_2/build/')
+      }
+    </script>
+  </body>
+</html>
