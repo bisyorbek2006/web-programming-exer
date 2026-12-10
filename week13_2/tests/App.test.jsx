@@ -42,6 +42,18 @@ describe('Connect Portfolio to React Router', () => {
     expect(screen.getByRole('heading', { name: 'That project could not be found.' })).toBeInTheDocument()
   })
 
+  it('navigates from project pages programmatically and renders unmatched routes', async () => {
+    const user = userEvent.setup()
+    renderRoute('/projects/not-a-project')
+
+    await user.click(screen.getByRole('button', { name: 'Back to projects' }))
+    expect(screen.getByRole('heading', { name: 'Projects' })).toBeInTheDocument()
+
+    cleanup()
+    renderRoute('/not-a-real-page')
+    expect(screen.getByRole('heading', { name: 'This page does not exist.' })).toBeInTheDocument()
+  })
+
   it('filters projects with a query parameter', async () => {
     const user = userEvent.setup()
     renderRoute('/projects')
