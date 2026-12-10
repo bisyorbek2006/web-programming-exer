@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink, Outlet, Route, Routes, useParams } from 'react-router-dom'
+import { Link, NavLink, Outlet, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { projects } from './data.js'
 import './App.css'
 
@@ -71,6 +71,33 @@ function About() {
 }
 
 function Projects() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const query = (searchParams.get('q') || searchParams.get('search') || '').trim()
+  const normalizedQuery = query.toLowerCase()
+  const visibleProjects = projects.filter((project) => {
+    if (!normalizedQuery) return true
+    return [
+      project.title,
+      project.week,
+      project.summary,
+      project.description,
+      ...project.technologies,
+    ].some((value) => typeof value === 'string' && value.toLowerCase().includes(normalizedQuery))
+  })
+
+  function handleSearch(event) {
+    const nextQuery = event.target.value
+    if (nextQuery) {
+      setSearchParams({ q: nextQuery })
+    } else {
+      setSearchParams({})
+    }
+  }
+
+  function clearSearch() {
+    setSearchParams({})
+  }
+
   return (
     <section className="page-section" aria-labelledby="projects-title">
       <div className="section-heading">
@@ -80,8 +107,22 @@ function Projects() {
         </div>
         <p>Small weekly exercises that helped me practice real interface patterns.</p>
       </div>
+      <div className="project-search" role="search">
+        <label htmlFor="project-search">Filter projects</label>
+        <div className="project-search-controls">
+          <input
+            id="project-search"
+            type="search"
+            value={query}
+            onChange={handleSearch}
+            placeholder="Search by title or technology"
+          />
+          {query && <button type="button" onClick={clearSearch}>Clear</button>}
+        </div>
+        <p aria-live="polite">{visibleProjects.length} of {projects.length} projects</p>
+      </div>
       <div className="project-grid">
-        {projects.map((project) => (
+        {visibleProjects.map((project) => (
           <article className="project-card" key={project.id}>
             <span className="week-tag">{project.week}</span>
             <h2>{project.title}</h2>
@@ -90,12 +131,19 @@ function Projects() {
           </article>
         ))}
       </div>
+      {visibleProjects.length === 0 && (
+        <div className="no-project-results">
+          <p>No projects match “{query}”.</p>
+          <button type="button" onClick={clearSearch}>Show all projects</button>
+        </div>
+      )}
     </section>
   )
 }
 
 function ProjectDetail() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const project = projects.find((item) => item.id === id)
 
   if (!project) {
@@ -103,14 +151,14 @@ function ProjectDetail() {
       <section className="page-section not-found" aria-labelledby="missing-project-title">
         <p className="eyebrow">Unknown project</p>
         <h1 id="missing-project-title">That project could not be found.</h1>
-        <Link className="primary-button" to="/projects">Back to projects</Link>
+        <button className="primary-button" type="button" onClick={() => navigate('/projects')}>Back to projects</button>
       </section>
     )
   }
 
   return (
     <section className="page-section project-detail" aria-labelledby="project-title">
-      <Link className="back-link" to="/projects">← All projects</Link>
+      <button className="back-link" type="button" onClick={() => navigate('/projects')}>← All projects</button>
       <p className="eyebrow">{project.week}</p>
       <h1 id="project-title">{project.title}</h1>
       <p className="detail-lede">{project.description}</p>
@@ -179,8 +227,10 @@ export function AppRoutes() {
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="about" element={<About />} />
-        <Route path="projects" element={<Projects />} />
-        <Route path="projects/:id" element={<ProjectDetail />} />
+        <Route path="projects">
+          <Route index element={<Projects />} />
+          <Route path=":id" element={<ProjectDetail />} />
+        </Route>
         <Route path="contact" element={<Contact />} />
         <Route path="*" element={<NotFound />} />
       </Route>

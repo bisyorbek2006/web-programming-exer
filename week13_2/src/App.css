@@ -66,13 +66,21 @@ h1, h2 { letter-spacing: 0; }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
 .section-heading > p { max-width: 42ch; margin: 0 0 8px; color: var(--muted); }
 .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.project-search { margin-bottom: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.project-search label { display: block; margin-bottom: 7px; color: var(--muted); font-size: .78rem; font-weight: 850; }
+.project-search-controls { display: flex; gap: 8px; }
+.project-search-controls input { width: min(520px, 100%); min-height: 44px; border: 1px solid var(--line); border-radius: 5px; background: #fff; padding: 10px 12px; color: var(--ink); }
+.project-search-controls button, .no-project-results button { min-height: 44px; border: 1px solid var(--green); border-radius: 5px; background: transparent; color: var(--green); font-weight: 850; cursor: pointer; }
+.project-search p { margin: 8px 0 0; color: var(--muted); font-size: .78rem; }
+.no-project-results { padding: 30px 0; color: var(--muted); }
+.no-project-results button { margin-top: 8px; padding: 0 14px; }
 .project-card { display: flex; min-height: 240px; flex-direction: column; padding: 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .week-tag { color: var(--green); font-size: .68rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
 .project-card h2 { margin: 18px 0 8px; font: 500 1.45rem/1.18 Georgia, serif; }
 .project-card p { margin: 0 0 18px; color: var(--muted); line-height: 1.55; }
 .card-link { margin-top: auto; font-size: .84rem; font-weight: 850; }
 .project-detail { max-width: 780px; }
-.back-link { display: inline-block; margin-bottom: 32px; }
+.back-link { display: inline-block; margin-bottom: 32px; padding: 0; border: 0; background: transparent; color: var(--green); font-weight: 800; cursor: pointer; }
 .detail-lede { max-width: 65ch; color: var(--muted); font-size: 1.12rem; line-height: 1.7; }
 .project-detail .primary-button { border-color: var(--green); background: var(--green); color: #fff; }
 .secondary-button { border-color: var(--green); background: transparent; }

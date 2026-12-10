@@ -42,6 +42,15 @@ describe('Connect Portfolio to React Router', () => {
     expect(screen.getByRole('heading', { name: 'That project could not be found.' })).toBeInTheDocument()
   })
 
+  it('filters projects with a query parameter', async () => {
+    const user = userEvent.setup()
+    renderRoute('/projects')
+
+    await user.type(screen.getByRole('searchbox', { name: 'Filter projects' }), 'React')
+
+    expect(screen.getByText('5 of 9 projects')).toBeInTheDocument()
+  })
+
   it('uses a controlled contact form and logs submission data', async () => {
     const user = userEvent.setup()
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
