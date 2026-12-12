@@ -36,8 +36,23 @@ function MultiStepRegistration() {
   function handleChange(event) {
     const { name, type, value, checked } = event.target
     setForm((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }))
-    setErrors((current) => ({ ...current, [name]: undefined }))
+    setErrors((current) => {
+      const next = { ...current }
+      delete next[name]
+      return next
+    })
     setSubmitted(false)
+  }
+
+  function handleBlur(event) {
+    const { name } = event.target
+    const stepErrors = validateStep(step)
+    setErrors((current) => {
+      const next = { ...current }
+      if (stepErrors[name]) next[name] = stepErrors[name]
+      else delete next[name]
+      return next
+    })
   }
 
   function validateStep(currentStep) {
@@ -49,8 +64,9 @@ function MultiStepRegistration() {
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) nextErrors.email = 'Enter a valid email address.'
     }
     if (currentStep === 2) {
-      if (form.username.trim().length < 3) nextErrors.username = 'Username must be at least 3 characters.'
+      if (!form.username.trim()) nextErrors.username = 'Username is required.'
       else if (/\s/.test(form.username)) nextErrors.username = 'Username cannot contain spaces.'
+      else if (form.username.trim().length < 3) nextErrors.username = 'Username must be at least 3 characters.'
       if (form.password.length < 8) nextErrors.password = 'Password must be at least 8 characters.'
       if (!form.confirmPassword) nextErrors.confirmPassword = 'Confirm your password.'
       else if (form.confirmPassword !== form.password) nextErrors.confirmPassword = 'Passwords must match.'
@@ -80,7 +96,7 @@ function MultiStepRegistration() {
     const nextErrors = validateStep(3)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length === 0) {
-      console.log('Multi-step registration:', form)
+      console.log(form)
       setSubmitted(true)
     }
   }
@@ -95,11 +111,11 @@ function MultiStepRegistration() {
           <fieldset>
             <legend>Personal Info</legend>
             <label htmlFor="registration-name">Name</label>
-            <input id="registration-name" name="name" value={form.name} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'registration-name-error' : undefined} />
+            <input id="registration-name" name="name" value={form.name} onChange={handleChange} onBlur={handleBlur} required aria-required="true" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'registration-name-error' : undefined} />
             {errors.name && <span className="field-error" id="registration-name-error">{errors.name}</span>}
 
             <label htmlFor="registration-email">Email</label>
-            <input id="registration-email" name="email" type="email" value={form.email} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'registration-email-error' : undefined} />
+            <input id="registration-email" name="email" type="email" value={form.email} onChange={handleChange} onBlur={handleBlur} required aria-required="true" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'registration-email-error' : undefined} />
             {errors.email && <span className="field-error" id="registration-email-error">{errors.email}</span>}
           </fieldset>
         )}
@@ -108,15 +124,15 @@ function MultiStepRegistration() {
           <fieldset>
             <legend>Account</legend>
             <label htmlFor="registration-username">Username</label>
-            <input id="registration-username" name="username" value={form.username} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.username)} aria-describedby={errors.username ? 'registration-username-error' : undefined} />
+            <input id="registration-username" name="username" value={form.username} onChange={handleChange} onBlur={handleBlur} required aria-required="true" aria-invalid={Boolean(errors.username)} aria-describedby={errors.username ? 'registration-username-error' : undefined} />
             {errors.username && <span className="field-error" id="registration-username-error">{errors.username}</span>}
 
             <label htmlFor="registration-password">Password</label>
-            <input id="registration-password" name="password" type="password" value={form.password} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'registration-password-error' : undefined} />
+            <input id="registration-password" name="password" type="password" value={form.password} onChange={handleChange} onBlur={handleBlur} required aria-required="true" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'registration-password-error' : undefined} />
             {errors.password && <span className="field-error" id="registration-password-error">{errors.password}</span>}
 
             <label htmlFor="registration-confirm-password">Confirm Password</label>
-            <input id="registration-confirm-password" name="confirmPassword" type="password" value={form.confirmPassword} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.confirmPassword)} aria-describedby={errors.confirmPassword ? 'registration-confirm-error' : undefined} />
+            <input id="registration-confirm-password" name="confirmPassword" type="password" value={form.confirmPassword} onChange={handleChange} onBlur={handleBlur} required aria-required="true" aria-invalid={Boolean(errors.confirmPassword)} aria-describedby={errors.confirmPassword ? 'registration-confirm-error' : undefined} />
             {errors.confirmPassword && <span className="field-error" id="registration-confirm-error">{errors.confirmPassword}</span>}
           </fieldset>
         )}
@@ -177,6 +193,8 @@ function Layout() {
           <NavLink to="/about">About</NavLink>
           <NavLink to="/projects">Projects</NavLink>
           <NavLink to="/contact">Contact</NavLink>
+          <NavLink to="/multi-step-registration">Registration</NavLink>
+          <NavLink to="/student-profile-editor">Profile</NavLink>
           <NavLink to="/assignment-checklist">Assignment Checklist</NavLink>
         </nav>
       </header>
