@@ -3,6 +3,168 @@ import { Link, NavLink, Outlet, Route, Routes, useNavigate, useParams, useSearch
 import { projects } from './data.js'
 import './App.css'
 
+function AssignmentChecklist() {
+  return (
+    <section className="page-section" aria-labelledby="checklist-title">
+      <p className="eyebrow">Week 13.2 assignments</p>
+      <h1 id="checklist-title">Assignment Checklist</h1>
+      <nav className="assignment-checklist" aria-label="Assignment parts">
+        <Link to="/multi-step-registration"><span>Part A</span><strong>Multi-Step Registration</strong></Link>
+        <Link to="/student-profile-editor"><span>Part B</span><strong>Student Profile Editor</strong></Link>
+        <Link to="/study-guide"><span>Part C</span><strong>Study Guide</strong></Link>
+        <Link to="/video-lecture"><span>Part D</span><strong>Video Lecture</strong></Link>
+      </nav>
+    </section>
+  )
+}
+
+function MultiStepRegistration() {
+  const blank = {
+    name: '',
+    email: '',
+    username: '',
+    password: '',
+    confirmPassword: '',
+    role: '',
+    newsletter: false,
+  }
+  const [form, setForm] = useState(blank)
+  const [step, setStep] = useState(1)
+  const [errors, setErrors] = useState({})
+  const [submitted, setSubmitted] = useState(false)
+
+  function handleChange(event) {
+    const { name, type, value, checked } = event.target
+    setForm((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }))
+    setErrors((current) => ({ ...current, [name]: undefined }))
+    setSubmitted(false)
+  }
+
+  function validateStep(currentStep) {
+    const nextErrors = {}
+    if (currentStep === 1) {
+      if (!form.name.trim()) nextErrors.name = 'Name is required.'
+      else if (form.name.trim().length < 2) nextErrors.name = 'Name must be at least 2 characters.'
+      if (!form.email.trim()) nextErrors.email = 'Email is required.'
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) nextErrors.email = 'Enter a valid email address.'
+    }
+    if (currentStep === 2) {
+      if (form.username.trim().length < 3) nextErrors.username = 'Username must be at least 3 characters.'
+      else if (/\s/.test(form.username)) nextErrors.username = 'Username cannot contain spaces.'
+      if (form.password.length < 8) nextErrors.password = 'Password must be at least 8 characters.'
+      if (!form.confirmPassword) nextErrors.confirmPassword = 'Confirm your password.'
+      else if (form.confirmPassword !== form.password) nextErrors.confirmPassword = 'Passwords must match.'
+    }
+    if (currentStep === 3 && !form.role) nextErrors.role = 'Choose a role.'
+    return nextErrors
+  }
+
+  function validateForStep(currentStep) {
+    return Object.keys(validateStep(currentStep)).length === 0
+  }
+
+  function goNext(event) {
+    event.preventDefault()
+    const nextErrors = validateStep(step)
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length === 0) setStep((current) => Math.min(3, current + 1))
+  }
+
+  function goPrevious() {
+    setErrors({})
+    setStep((current) => Math.max(1, current - 1))
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    const nextErrors = validateStep(3)
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length === 0) {
+      console.log('Multi-step registration:', form)
+      setSubmitted(true)
+    }
+  }
+
+  return (
+    <section className="page-section assignment-page" aria-labelledby="registration-title">
+      <p className="eyebrow">Part A · Code Challenge</p>
+      <h1 id="registration-title">Multi-Step Registration</h1>
+      <p className="assignment-step-status" aria-live="polite">Step {step} of 3</p>
+      <form className="assignment-form" onSubmit={step === 3 ? handleSubmit : goNext} noValidate>
+        {step === 1 && (
+          <fieldset>
+            <legend>Personal Info</legend>
+            <label htmlFor="registration-name">Name</label>
+            <input id="registration-name" name="name" value={form.name} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'registration-name-error' : undefined} />
+            {errors.name && <span className="field-error" id="registration-name-error">{errors.name}</span>}
+
+            <label htmlFor="registration-email">Email</label>
+            <input id="registration-email" name="email" type="email" value={form.email} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'registration-email-error' : undefined} />
+            {errors.email && <span className="field-error" id="registration-email-error">{errors.email}</span>}
+          </fieldset>
+        )}
+
+        {step === 2 && (
+          <fieldset>
+            <legend>Account</legend>
+            <label htmlFor="registration-username">Username</label>
+            <input id="registration-username" name="username" value={form.username} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.username)} aria-describedby={errors.username ? 'registration-username-error' : undefined} />
+            {errors.username && <span className="field-error" id="registration-username-error">{errors.username}</span>}
+
+            <label htmlFor="registration-password">Password</label>
+            <input id="registration-password" name="password" type="password" value={form.password} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'registration-password-error' : undefined} />
+            {errors.password && <span className="field-error" id="registration-password-error">{errors.password}</span>}
+
+            <label htmlFor="registration-confirm-password">Confirm Password</label>
+            <input id="registration-confirm-password" name="confirmPassword" type="password" value={form.confirmPassword} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.confirmPassword)} aria-describedby={errors.confirmPassword ? 'registration-confirm-error' : undefined} />
+            {errors.confirmPassword && <span className="field-error" id="registration-confirm-error">{errors.confirmPassword}</span>}
+          </fieldset>
+        )}
+
+        {step === 3 && (
+          <fieldset>
+            <legend>Preferences & Review</legend>
+            <fieldset className="radio-fieldset">
+              <legend>Role</legend>
+              {['Student', 'TA', 'Instructor'].map((role) => (
+                <label className="choice-label" key={role} htmlFor={`role-${role}`}>
+                  <input id={`role-${role}`} name="role" type="radio" value={role} checked={form.role === role} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.role)} aria-describedby={errors.role ? 'registration-role-error' : undefined} />
+                  {role}
+                </label>
+              ))}
+            </fieldset>
+            {errors.role && <span className="field-error" id="registration-role-error">{errors.role}</span>}
+
+            <label className="choice-label checkbox-label" htmlFor="registration-newsletter">
+              <input id="registration-newsletter" name="newsletter" type="checkbox" checked={form.newsletter} onChange={handleChange} />
+              Subscribe to newsletter
+            </label>
+
+            <div className="review-summary" aria-label="Read-only registration review">
+              <h2>Read-only review</h2>
+              <p><strong>Name:</strong> {form.name}</p>
+              <p><strong>Email:</strong> {form.email}</p>
+              <p><strong>Username:</strong> {form.username}</p>
+              <p><strong>Password:</strong> {form.password ? '••••••••' : 'Not set'}</p>
+              <p><strong>Confirm Password:</strong> {form.confirmPassword ? 'Matches password' : 'Not set'}</p>
+              <p><strong>Role:</strong> {form.role || 'Not selected'}</p>
+              <p><strong>Newsletter:</strong> {form.newsletter ? 'Subscribed' : 'Not subscribed'}</p>
+            </div>
+          </fieldset>
+        )}
+
+        <div className="form-actions">
+          {step > 1 && <button className="secondary-button" type="button" onClick={goPrevious}>Previous</button>}
+          <button className="primary-button" type="submit" disabled={!validateForStep(step)}>
+            {step === 3 ? 'Submit' : 'Next'}
+          </button>
+        </div>
+        {submitted && <p className="success" role="status">Registration submitted. Check the browser console.</p>}
+      </form>
+    </section>
+  )
+}
+
 function Layout() {
   return (
     <div className="site-shell">
@@ -15,6 +177,7 @@ function Layout() {
           <NavLink to="/about">About</NavLink>
           <NavLink to="/projects">Projects</NavLink>
           <NavLink to="/contact">Contact</NavLink>
+          <NavLink to="/assignment-checklist">Assignment Checklist</NavLink>
         </nav>
       </header>
       <main>
@@ -221,12 +384,47 @@ function NotFound() {
   )
 }
 
+function StudentProfilePlaceholder() {
+  return (
+    <section className="page-section assignment-page" aria-labelledby="profile-placeholder-title">
+      <p className="eyebrow">Part B · Homework</p>
+      <h1 id="profile-placeholder-title">Student Profile Editor</h1>
+      <p>Implementation in progress.</p>
+    </section>
+  )
+}
+
+function StudyGuidePlaceholder() {
+  return (
+    <section className="page-section assignment-page" aria-labelledby="study-guide-placeholder-title">
+      <p className="eyebrow">Part C · Awaiting assignment text</p>
+      <h1 id="study-guide-placeholder-title">Study Guide</h1>
+      <p>Placeholder for Study Guide Exercises 1–4.</p>
+    </section>
+  )
+}
+
+function VideoLecturePlaceholder() {
+  return (
+    <section className="page-section assignment-page" aria-labelledby="video-placeholder-title">
+      <p className="eyebrow">Part D · Awaiting assignment details</p>
+      <h1 id="video-placeholder-title">Video Lecture</h1>
+      <p>Placeholder for the page 13 Video Lecture challenge.</p>
+    </section>
+  )
+}
+
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="about" element={<About />} />
+        <Route path="assignment-checklist" element={<AssignmentChecklist />} />
+        <Route path="multi-step-registration" element={<MultiStepRegistration />} />
+        <Route path="student-profile-editor" element={<StudentProfilePlaceholder />} />
+        <Route path="study-guide" element={<StudyGuidePlaceholder />} />
+        <Route path="video-lecture" element={<VideoLecturePlaceholder />} />
         <Route path="projects">
           <Route index element={<Projects />} />
           <Route path=":id" element={<ProjectDetail />} />
