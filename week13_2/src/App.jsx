@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { projects } from './data.js'
 import './App.css'
@@ -417,22 +417,54 @@ function StudentProfileEditor() {
   const [skillInput, setSkillInput] = useState('')
   const [skills, setSkills] = useState([])
   const [preview, setPreview] = useState(null)
+  const [submitted, setSubmitted] = useState(false)
+
+  useEffect(() => {
+    const photoUrl = profile.photo
+    return () => {
+      if (photoUrl?.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
+        URL.revokeObjectURL(photoUrl)
+      }
+    }
+  }, [profile.photo])
 
   function handleChange(event) {
     const { name, value } = event.target
-    setProfile((current) => ({ ...current, [name]: value }))
+    let nextValue = value
+    if (name === 'studentId') nextValue = value.replace(/\D/g, '').slice(0, 10)
+    if (name === 'bio') nextValue = value.slice(0, 200)
+    setProfile((current) => ({ ...current, [name]: nextValue }))
     setErrors((current) => ({ ...current, [name]: undefined }))
+    setPreview(null)
+    setSubmitted(false)
   }
 
   function handlePhotoChange(event) {
     const file = event.target.files?.[0]
     if (!file) {
       setProfile((current) => ({ ...current, photo: '' }))
+      setPreview(null)
+      setSubmitted(false)
+      return
+    }
+    if (!file.type.startsWith('image/')) {
+      setErrors((current) => ({ ...current, photo: 'Choose an image file.' }))
+      event.target.value = ''
+      setPreview(null)
+      setSubmitted(false)
+      return
+    }
+    if (typeof URL.createObjectURL === 'function') {
+      setProfile((current) => ({ ...current, photo: URL.createObjectURL(file) }))
+      setErrors((current) => ({ ...current, photo: undefined }))
+      setPreview(null)
       return
     }
     const reader = new FileReader()
     reader.onload = () => setProfile((current) => ({ ...current, photo: String(reader.result) }))
     reader.readAsDataURL(file)
+    setErrors((current) => ({ ...current, photo: undefined }))
+    setPreview(null)
   }
 
   function validateProfile() {
@@ -454,7 +486,11 @@ function StudentProfileEditor() {
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length === 0) {
       setPreview({ ...profile, skills })
+      setSubmitted(true)
       console.log('Student profile:', { ...profile, skills })
+    } else {
+      setPreview(null)
+      setSubmitted(false)
     }
   }
 
@@ -462,12 +498,18 @@ function StudentProfileEditor() {
     if (event.key !== 'Enter') return
     event.preventDefault()
     const skill = skillInput.trim()
-    if (skill && !skills.includes(skill)) setSkills((current) => [...current, skill])
+    if (skill && !skills.some((item) => item.toLowerCase() === skill.toLowerCase())) {
+      setSkills((current) => [...current, skill])
+      setPreview(null)
+      setSubmitted(false)
+    }
     setSkillInput('')
   }
 
   function removeSkill(skill) {
     setSkills((current) => current.filter((item) => item !== skill))
+    setPreview(null)
+    setSubmitted(false)
   }
 
   const initials = profile.name
@@ -489,7 +531,7 @@ function StudentProfileEditor() {
           {errors.name && <span className="field-error" id="profile-name-error">{errors.name}</span>}
 
           <label htmlFor="profile-student-id">Student ID</label>
-          <input id="profile-student-id" name="studentId" inputMode="numeric" value={profile.studentId} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.studentId)} aria-describedby={errors.studentId ? 'profile-id-error' : undefined} />
+          <input id="profile-student-id" name="studentId" inputMode="numeric" maxLength={10} pattern="[0-9]{10}" value={profile.studentId} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.studentId)} aria-describedby={errors.studentId ? 'profile-id-error' : undefined} />
           {errors.studentId && <span className="field-error" id="profile-id-error">{errors.studentId}</span>}
 
           <label htmlFor="profile-major">Major</label>
@@ -499,6 +541,7 @@ function StudentProfileEditor() {
             <option>Software Engineering</option>
             <option>Information Technology</option>
             <option>Data Science</option>
+            <option>Web Programming</option>
           </select>
           {errors.major && <span className="field-error" id="profile-major-error">{errors.major}</span>}
 
@@ -514,7 +557,7 @@ function StudentProfileEditor() {
           {errors.year && <span className="field-error" id="profile-year-error">{errors.year}</span>}
 
           <label htmlFor="profile-bio">Bio</label>
-          <textarea id="profile-bio" name="bio" rows="5" value={profile.bio} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.bio)} aria-describedby={`profile-bio-counter${errors.bio ? ' profile-bio-error' : ''}`} />
+          <textarea id="profile-bio" name="bio" rows="5" maxLength={200} value={profile.bio} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.bio)} aria-describedby={`profile-bio-counter${errors.bio ? ' profile-bio-error' : ''}`} />
           <span className="bio-counter" id="profile-bio-counter" aria-live="polite">{profile.bio.length} / 200</span>
           {errors.bio && <span className="field-error" id="profile-bio-error">{errors.bio}</span>}
 
@@ -536,6 +579,8 @@ function StudentProfileEditor() {
           <button className="primary-button" type="submit">Create Profile Preview</button>
         </fieldset>
       </form>
+
+      {submitted && <p className="success" role="status">Profile preview created.</p>}
 
       {preview && (
         <article className="profile-preview-card" aria-labelledby="profile-preview-title">
