@@ -17,6 +17,27 @@ function renderRoute(path = '/') {
 }
 
 describe('Connect Portfolio to React Router', () => {
+  it('renders the multi-step registration checklist route and preserves entered fields', async () => {
+    const user = userEvent.setup()
+    renderRoute('/multi-step-registration')
+
+    expect(screen.getByRole('heading', { name: 'Multi-Step Registration' })).toBeInTheDocument()
+    expect(screen.getByText('Step 1 of 3')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+
+    await user.type(screen.getByLabelText('Name'), 'Amina')
+    await user.type(screen.getByLabelText('Email'), 'amina@example.com')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+
+    expect(screen.getByText('Step 2 of 3')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Username'), 'amina')
+    await user.type(screen.getByLabelText('Password'), 'password123')
+    await user.type(screen.getByLabelText('Confirm Password'), 'password123')
+    await user.click(screen.getByRole('button', { name: 'Previous' }))
+
+    expect(screen.getByLabelText('Name')).toHaveValue('Amina')
+  })
+
   it('renders the home, about, and projects routes through the shared layout', () => {
     renderRoute('/')
     expect(screen.getByRole('heading', { name: /hello/i })).toBeInTheDocument()
