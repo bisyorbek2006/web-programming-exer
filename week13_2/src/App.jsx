@@ -196,6 +196,7 @@ function Layout() {
           <NavLink to="/multi-step-registration">Registration</NavLink>
           <NavLink to="/student-profile-editor">Profile</NavLink>
           <NavLink to="/study-guide">Study Guide (Ex. 1-3)</NavLink>
+          <NavLink to="/video-lecture">Video Lecture Challenge</NavLink>
           <NavLink to="/assignment-checklist">Assignment Checklist</NavLink>
         </nav>
       </header>
@@ -765,12 +766,153 @@ function StudyGuidePlaceholder() {
   )
 }
 
-function VideoLecturePlaceholder() {
+function VideoLectureChallenge() {
+  const blank = {
+    name: '',
+    studentId: '',
+    rating: '',
+    topics: [],
+    comments: '',
+  }
+  const [feedback, setFeedback] = useState(blank)
+  const [errors, setErrors] = useState({})
+  const [submittedName, setSubmittedName] = useState('')
+
+  function handleChange(event) {
+    const { name, value } = event.target
+    let nextValue = value
+    if (name === 'studentId') nextValue = value.replace(/\D/g, '').slice(0, 8)
+    if (name === 'comments') nextValue = value.slice(0, 300)
+    setFeedback((current) => ({ ...current, [name]: nextValue }))
+    setErrors((current) => ({ ...current, [name]: undefined }))
+    setSubmittedName('')
+  }
+
+  function handleTopicChange(event) {
+    const { checked, value } = event.target
+    setFeedback((current) => ({
+      ...current,
+      topics: checked
+        ? [...current.topics, value]
+        : current.topics.filter((topic) => topic !== value),
+    }))
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    const errs = {}
+    if (!feedback.name.trim()) errs.name = 'Student Name is required.'
+    if (!feedback.studentId) errs.studentId = 'Student ID is required.'
+    else if (!/^\d{8}$/.test(feedback.studentId)) errs.studentId = 'Student ID must be exactly 8 digits.'
+    if (!feedback.rating) errs.rating = 'Rating is required.'
+
+    setErrors(errs)
+    if (Object.keys(errs).length === 0) {
+      setSubmittedName(feedback.name.trim())
+      console.log('Course feedback:', feedback)
+      setFeedback(blank)
+    }
+  }
+
+  const submitDisabled = !feedback.name.trim() || !feedback.studentId || !feedback.rating
+
   return (
-    <section className="page-section assignment-page" aria-labelledby="video-placeholder-title">
-      <p className="eyebrow">Part D · Awaiting assignment details</p>
-      <h1 id="video-placeholder-title">Video Lecture</h1>
-      <p>Placeholder for the page 13 Video Lecture challenge.</p>
+    <section className="page-section assignment-page" aria-labelledby="feedback-title">
+      <p className="eyebrow">Part D · Video Lecture Challenge</p>
+      <h1 id="feedback-title">Course Feedback Form</h1>
+
+      <form className="assignment-form feedback-form" onSubmit={handleSubmit} noValidate>
+        <fieldset>
+          <legend>Course feedback</legend>
+
+          <label htmlFor="feedback-name">Student Name</label>
+          <input
+            id="feedback-name"
+            name="name"
+            value={feedback.name}
+            onChange={handleChange}
+            required
+            aria-required="true"
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? 'feedback-name-error' : undefined}
+          />
+          {errors.name && <span className="field-error" id="feedback-name-error">{errors.name}</span>}
+
+          <label htmlFor="feedback-student-id">Student ID</label>
+          <input
+            id="feedback-student-id"
+            name="studentId"
+            type="number"
+            inputMode="numeric"
+            maxLength={8}
+            value={feedback.studentId}
+            onChange={handleChange}
+            required
+            aria-required="true"
+            aria-invalid={Boolean(errors.studentId)}
+            aria-describedby={errors.studentId ? 'feedback-id-error' : undefined}
+          />
+          {errors.studentId && <span className="field-error" id="feedback-id-error">{errors.studentId}</span>}
+
+          <fieldset className="radio-fieldset">
+            <legend>Rating</legend>
+            {['5', '4', '3'].map((rating) => (
+              <label className="choice-label" key={rating} htmlFor={`feedback-rating-${rating}`}>
+                <input
+                  id={`feedback-rating-${rating}`}
+                  name="rating"
+                  type="radio"
+                  value={rating}
+                  checked={feedback.rating === rating}
+                  onChange={handleChange}
+                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(errors.rating)}
+                  aria-describedby={errors.rating ? 'feedback-rating-error' : undefined}
+                />
+                {rating} stars
+              </label>
+            ))}
+          </fieldset>
+          {errors.rating && <span className="field-error" id="feedback-rating-error">{errors.rating}</span>}
+
+          <fieldset className="radio-fieldset">
+            <legend>Topics Covered Well</legend>
+            {['HTML', 'CSS', 'JavaScript', 'Git', 'React'].map((topic) => (
+              <label className="choice-label" key={topic} htmlFor={`feedback-topic-${topic}`}>
+                <input
+                  id={`feedback-topic-${topic}`}
+                  name="topics"
+                  type="checkbox"
+                  value={topic}
+                  checked={feedback.topics.includes(topic)}
+                  onChange={handleTopicChange}
+                />
+                {topic}
+              </label>
+            ))}
+          </fieldset>
+
+          <label htmlFor="feedback-comments">Comments</label>
+          <textarea
+            id="feedback-comments"
+            name="comments"
+            rows="5"
+            maxLength={300}
+            value={feedback.comments}
+            onChange={handleChange}
+          />
+          <span className="bio-counter" id="feedback-comments-counter" aria-live="polite">
+            {feedback.comments.length} / 300
+          </span>
+
+          <button className="primary-button" type="submit" disabled={submitDisabled}>Submit</button>
+        </fieldset>
+      </form>
+
+      {submittedName && (
+        <p className="success" role="status">Thank you, {submittedName}!</p>
+      )}
     </section>
   )
 }
@@ -785,7 +927,7 @@ export function AppRoutes() {
         <Route path="multi-step-registration" element={<MultiStepRegistration />} />
         <Route path="student-profile-editor" element={<StudentProfileEditor />} />
         <Route path="study-guide" element={<StudyGuidePlaceholder />} />
-        <Route path="video-lecture" element={<VideoLecturePlaceholder />} />
+        <Route path="video-lecture" element={<VideoLectureChallenge />} />
         <Route path="projects">
           <Route index element={<Projects />} />
           <Route path=":id" element={<ProjectDetail />} />
