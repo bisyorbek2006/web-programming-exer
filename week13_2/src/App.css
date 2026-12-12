@@ -150,6 +150,21 @@ h1, h2 { letter-spacing: 0; }
 .profile-avatar { display: grid; width: 110px; height: 110px; place-items: center; border-radius: 50%; background: var(--green); color: #fff; font: 500 2.2rem Georgia, serif; }
 .profile-preview-card h2 { font-family: Georgia, serif; }
 .profile-preview-card p { color: var(--muted); }
+.study-guide-page { max-width: 780px; }
+.study-exercise { margin-top: 32px; padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.study-exercise h2 { margin: 0 0 18px; font: 500 1.55rem Georgia, serif; }
+.study-exercise label { margin: 13px 0 7px; color: var(--muted); font-size: .78rem; font-weight: 850; }
+.study-exercise textarea { width: 100%; border: 1px solid var(--line); border-radius: 5px; background: #fff; padding: 11px 12px; resize: vertical; }
+.study-exercise textarea:disabled { cursor: not-allowed; background: #edf0e9; }
+.counter-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.counter-actions .bio-counter { align-self: auto; margin: 0; }
+.counter-warning { color: #a43c32; font-weight: 900; }
+.study-exercise .assignment-form { display: flex; }
+.study-exercise .assignment-form input, .study-exercise .assignment-form textarea { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 5px; background: #fff; padding: 10px 12px; color: var(--ink); }
+.study-exercise .assignment-form .primary-button { align-self: flex-start; margin-top: 16px; border: 0; background: var(--green); color: #fff; cursor: pointer; }
+.success-panel { padding: 18px; border-radius: 6px; background: var(--green-soft); }
+.success-panel p { margin: 0 0 14px; color: var(--green); font-weight: 850; }
+.skills-checklist { border: 0; }
 
 @media (max-width: 820px) {
   .assignment-checklist { grid-template-columns: 1fr; }

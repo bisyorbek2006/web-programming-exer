@@ -195,6 +195,7 @@ function Layout() {
           <NavLink to="/contact">Contact</NavLink>
           <NavLink to="/multi-step-registration">Registration</NavLink>
           <NavLink to="/student-profile-editor">Profile</NavLink>
+          <NavLink to="/study-guide">Study Guide (Ex. 1-3)</NavLink>
           <NavLink to="/assignment-checklist">Assignment Checklist</NavLink>
         </nav>
       </header>
@@ -609,11 +610,157 @@ function StudentProfilePlaceholder() {
 }
 
 function StudyGuidePlaceholder() {
+  const [counterText, setCounterText] = useState('')
+  const [contact, setContact] = useState({ name: '', email: '', message: '' })
+  const [contactErrors, setContactErrors] = useState({})
+  const [contactSuccess, setContactSuccess] = useState('')
+  const skillOptions = ['HTML', 'CSS', 'JavaScript', 'React', 'Node.js', 'Python']
+  const [selectedSkills, setSelectedSkills] = useState([])
+
+  function handleCounterChange(event) {
+    setCounterText(event.target.value.slice(0, 200))
+  }
+
+  function clearCounter() {
+    setCounterText('')
+  }
+
+  function handleContactChange(event) {
+    const { name, value } = event.target
+    setContact((current) => ({ ...current, [name]: value }))
+    setContactErrors((current) => ({ ...current, [name]: undefined }))
+    setContactSuccess('')
+  }
+
+  function handleContactSubmit(event) {
+    event.preventDefault()
+    const errs = {}
+    if (!contact.name.trim()) errs.name = 'Name is required.'
+    if (!contact.email.trim()) errs.email = 'Email is required.'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) errs.email = 'Enter a valid email address.'
+    if (!contact.message.trim()) errs.message = 'Message is required.'
+    setContactErrors(errs)
+    if (Object.keys(errs).length === 0) {
+      setContactSuccess(`Thank you, ${contact.name}! We'll be in touch.`)
+      setContact({ name: '', email: '', message: '' })
+    }
+  }
+
+  function sendAnother() {
+    setContactSuccess('')
+    setContact({ name: '', email: '', message: '' })
+    setContactErrors({})
+  }
+
+  function handleSkillChange(event) {
+    const { checked, value } = event.target
+    setSelectedSkills((current) =>
+      checked ? [...current, value] : current.filter((skill) => skill !== value),
+    )
+  }
+
   return (
-    <section className="page-section assignment-page" aria-labelledby="study-guide-placeholder-title">
-      <p className="eyebrow">Part C · Awaiting assignment text</p>
-      <h1 id="study-guide-placeholder-title">Study Guide</h1>
-      <p>Placeholder for Study Guide Exercises 1–4.</p>
+    <section className="page-section assignment-page study-guide-page" aria-labelledby="study-guide-title">
+      <p className="eyebrow">Part C · Code Challenge</p>
+      <h1 id="study-guide-title">Study Guide: React Forms</h1>
+
+      <section className="study-exercise" aria-labelledby="exercise-1-title">
+        <h2 id="exercise-1-title">Exercise 1 - Live character counter</h2>
+        <label htmlFor="counter-textarea">Character counter</label>
+        <textarea
+          id="counter-textarea"
+          rows="5"
+          value={counterText}
+          onChange={handleCounterChange}
+          maxLength={200}
+          disabled={counterText.length >= 200}
+        />
+        <div className="counter-actions">
+          <span className={200 - counterText.length < 20 ? 'bio-counter counter-warning' : 'bio-counter'} aria-live="polite">
+            {counterText.length} / 200
+          </span>
+          <button className="secondary-button" type="button" onClick={clearCounter}>Clear</button>
+        </div>
+      </section>
+
+      <section className="study-exercise" aria-labelledby="exercise-2-title">
+        <h2 id="exercise-2-title">Exercise 2 - Contact form with validation</h2>
+        {contactSuccess ? (
+          <div className="success-panel" role="status">
+            <p>{contactSuccess}</p>
+            <button className="secondary-button" type="button" onClick={sendAnother}>Send another</button>
+          </div>
+        ) : (
+          <form className="assignment-form" onSubmit={handleContactSubmit} noValidate>
+            <label htmlFor="contact-name">Name</label>
+            <input
+              id="contact-name"
+              name="name"
+              value={contact.name}
+              onChange={handleContactChange}
+              required
+              aria-required="true"
+              aria-invalid={Boolean(contactErrors.name)}
+              aria-describedby={contactErrors.name ? 'contact-name-error' : undefined}
+            />
+            {contactErrors.name && <span className="field-error" id="contact-name-error">{contactErrors.name}</span>}
+
+            <label htmlFor="contact-email">Email</label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              value={contact.email}
+              onChange={handleContactChange}
+              required
+              aria-required="true"
+              aria-invalid={Boolean(contactErrors.email)}
+              aria-describedby={contactErrors.email ? 'contact-email-error' : undefined}
+            />
+            {contactErrors.email && <span className="field-error" id="contact-email-error">{contactErrors.email}</span>}
+
+            <label htmlFor="contact-message">Message</label>
+            <textarea
+              id="contact-message"
+              name="message"
+              rows="5"
+              value={contact.message}
+              onChange={handleContactChange}
+              required
+              aria-required="true"
+              aria-invalid={Boolean(contactErrors.message)}
+              aria-describedby={contactErrors.message ? 'contact-message-error' : undefined}
+            />
+            {contactErrors.message && <span className="field-error" id="contact-message-error">{contactErrors.message}</span>}
+
+            <button className="primary-button" type="submit">Send message</button>
+          </form>
+        )}
+      </section>
+
+      <section className="study-exercise" aria-labelledby="exercise-3-title">
+        <h2 id="exercise-3-title">Exercise 3 - Skills checklist with counter</h2>
+        <fieldset className="radio-fieldset skills-checklist">
+          <legend>Choose up to 3 skills</legend>
+          {skillOptions.map((skill) => (
+            <label className="choice-label" key={skill} htmlFor={`skill-${skill}`}>
+              <input
+                id={`skill-${skill}`}
+                name="skills"
+                type="checkbox"
+                value={skill}
+                checked={selectedSkills.includes(skill)}
+                onChange={handleSkillChange}
+              />
+              {skill}
+            </label>
+          ))}
+        </fieldset>
+        <p aria-live="polite">Selected: {selectedSkills.length} / 3</p>
+        {selectedSkills.length > 3 && (
+          <p className="field-error" role="alert">Please select at most 3 skills.</p>
+        )}
+      </section>
     </section>
   )
 }
