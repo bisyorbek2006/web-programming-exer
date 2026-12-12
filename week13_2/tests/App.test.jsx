@@ -38,6 +38,18 @@ describe('Connect Portfolio to React Router', () => {
     expect(screen.getByLabelText('Name')).toHaveValue('Amina')
   })
 
+  it('validates the student profile and updates the bio character counter', async () => {
+    const user = userEvent.setup()
+    renderRoute('/student-profile-editor')
+
+    await user.type(screen.getByLabelText('Bio'), 'A short student biography.')
+    expect(screen.getByText('26 / 200')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Student ID'), '123')
+    await user.click(screen.getByRole('button', { name: 'Create Profile Preview' }))
+
+    expect(screen.getByText('Student ID must be exactly 10 digits.')).toBeInTheDocument()
+  })
+
   it('renders the home, about, and projects routes through the shared layout', () => {
     renderRoute('/')
     expect(screen.getByRole('heading', { name: /hello/i })).toBeInTheDocument()

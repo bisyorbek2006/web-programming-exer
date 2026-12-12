@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, NavLink, Outlet, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { projects } from './data.js'
 import './App.css'
@@ -384,6 +384,157 @@ function NotFound() {
   )
 }
 
+function StudentProfileEditor() {
+  const photoInputRef = useRef(null)
+  const blank = {
+    name: '',
+    studentId: '',
+    major: '',
+    year: '',
+    bio: '',
+    photo: '',
+  }
+  const [profile, setProfile] = useState(blank)
+  const [errors, setErrors] = useState({})
+  const [skillInput, setSkillInput] = useState('')
+  const [skills, setSkills] = useState([])
+  const [preview, setPreview] = useState(null)
+
+  function handleChange(event) {
+    const { name, value } = event.target
+    setProfile((current) => ({ ...current, [name]: value }))
+    setErrors((current) => ({ ...current, [name]: undefined }))
+  }
+
+  function handlePhotoChange(event) {
+    const file = event.target.files?.[0]
+    if (!file) {
+      setProfile((current) => ({ ...current, photo: '' }))
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => setProfile((current) => ({ ...current, photo: String(reader.result) }))
+    reader.readAsDataURL(file)
+  }
+
+  function validateProfile() {
+    const nextErrors = {}
+    if (!profile.name.trim()) nextErrors.name = 'Name is required.'
+    if (!profile.studentId.trim()) nextErrors.studentId = 'Student ID is required.'
+    else if (!/^\d{10}$/.test(profile.studentId)) nextErrors.studentId = 'Student ID must be exactly 10 digits.'
+    if (!profile.major) nextErrors.major = 'Major is required.'
+    if (!profile.year) nextErrors.year = 'Year is required.'
+    if (!profile.bio.trim()) nextErrors.bio = 'Bio is required.'
+    else if (profile.bio.length >= 200) nextErrors.bio = 'Bio must be under 200 characters.'
+    if (!profile.photo) nextErrors.photo = 'A photo is required.'
+    return nextErrors
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    const nextErrors = validateProfile()
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length === 0) {
+      setPreview({ ...profile, skills })
+      console.log('Student profile:', { ...profile, skills })
+    }
+  }
+
+  function addSkill(event) {
+    if (event.key !== 'Enter') return
+    event.preventDefault()
+    const skill = skillInput.trim()
+    if (skill && !skills.includes(skill)) setSkills((current) => [...current, skill])
+    setSkillInput('')
+  }
+
+  function removeSkill(skill) {
+    setSkills((current) => current.filter((item) => item !== skill))
+  }
+
+  const initials = profile.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpper())
+    .join('')
+
+  return (
+    <section className="page-section assignment-page" aria-labelledby="profile-editor-title">
+      <p className="eyebrow">Part B · Homework</p>
+      <h1 id="profile-editor-title">Student Profile Editor</h1>
+      <form className="assignment-form profile-form" onSubmit={handleSubmit} noValidate>
+        <fieldset>
+          <legend>Profile details</legend>
+          <label htmlFor="profile-name">Name</label>
+          <input id="profile-name" name="name" value={profile.name} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'profile-name-error' : undefined} />
+          {errors.name && <span className="field-error" id="profile-name-error">{errors.name}</span>}
+
+          <label htmlFor="profile-student-id">Student ID</label>
+          <input id="profile-student-id" name="studentId" inputMode="numeric" value={profile.studentId} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.studentId)} aria-describedby={errors.studentId ? 'profile-id-error' : undefined} />
+          {errors.studentId && <span className="field-error" id="profile-id-error">{errors.studentId}</span>}
+
+          <label htmlFor="profile-major">Major</label>
+          <select id="profile-major" name="major" value={profile.major} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.major)} aria-describedby={errors.major ? 'profile-major-error' : undefined}>
+            <option value="">Choose a major</option>
+            <option>Computer Science</option>
+            <option>Software Engineering</option>
+            <option>Information Technology</option>
+            <option>Data Science</option>
+          </select>
+          {errors.major && <span className="field-error" id="profile-major-error">{errors.major}</span>}
+
+          <fieldset className="radio-fieldset">
+            <legend>Year</legend>
+            {[1, 2, 3, 4].map((year) => (
+              <label className="choice-label" key={year} htmlFor={`profile-year-${year}`}>
+                <input id={`profile-year-${year}`} name="year" type="radio" value={String(year)} checked={profile.year === String(year)} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.year)} aria-describedby={errors.year ? 'profile-year-error' : undefined} />
+                Year {year}
+              </label>
+            ))}
+          </fieldset>
+          {errors.year && <span className="field-error" id="profile-year-error">{errors.year}</span>}
+
+          <label htmlFor="profile-bio">Bio</label>
+          <textarea id="profile-bio" name="bio" rows="5" value={profile.bio} onChange={handleChange} required aria-required="true" aria-invalid={Boolean(errors.bio)} aria-describedby={`profile-bio-counter${errors.bio ? ' profile-bio-error' : ''}`} />
+          <span className="bio-counter" id="profile-bio-counter" aria-live="polite">{profile.bio.length} / 200</span>
+          {errors.bio && <span className="field-error" id="profile-bio-error">{errors.bio}</span>}
+
+          <label htmlFor="profile-photo">Photo</label>
+          <input ref={photoInputRef} id="profile-photo" name="photo" type="file" accept="image/*" onChange={handlePhotoChange} required aria-required="true" aria-invalid={Boolean(errors.photo)} aria-describedby={errors.photo ? 'profile-photo-error' : undefined} />
+          {errors.photo && <span className="field-error" id="profile-photo-error">{errors.photo}</span>}
+          {profile.photo && <img className="photo-preview" src={profile.photo} alt="Selected profile preview" />}
+
+          <label htmlFor="profile-skills">Skills (press Enter to add)</label>
+          <input id="profile-skills" name="skillInput" value={skillInput} onChange={(event) => setSkillInput(event.target.value)} onKeyDown={addSkill} />
+          <div className="skill-tags" aria-label="Profile skills">
+            {skills.map((skill) => (
+              <span className="skill-tag" key={skill}>
+                {skill}
+                <button type="button" onClick={() => removeSkill(skill)} aria-label={`Remove ${skill}`}>x</button>
+              </span>
+            ))}
+          </div>
+          <button className="primary-button" type="submit">Create Profile Preview</button>
+        </fieldset>
+      </form>
+
+      {preview && (
+        <article className="profile-preview-card" aria-labelledby="profile-preview-title">
+          {preview.photo ? <img src={preview.photo} alt={`${preview.name}'s profile photo`} /> : <div className="profile-avatar" aria-label={`${preview.name} initials`}>{initials}</div>}
+          <h2 id="profile-preview-title">Profile Preview</h2>
+          <p><strong>Name:</strong> {preview.name}</p>
+          <p><strong>Student ID:</strong> {preview.studentId}</p>
+          <p><strong>Year:</strong> {preview.year}</p>
+          <p><strong>Major:</strong> {preview.major}</p>
+          <p><strong>Bio:</strong> {preview.bio}</p>
+          {preview.skills.length > 0 && <p><strong>Skills:</strong> {preview.skills.join(', ')}</p>}
+        </article>
+      )}
+    </section>
+  )
+}
+
 function StudentProfilePlaceholder() {
   return (
     <section className="page-section assignment-page" aria-labelledby="profile-placeholder-title">
@@ -422,7 +573,7 @@ export function AppRoutes() {
         <Route path="about" element={<About />} />
         <Route path="assignment-checklist" element={<AssignmentChecklist />} />
         <Route path="multi-step-registration" element={<MultiStepRegistration />} />
-        <Route path="student-profile-editor" element={<StudentProfilePlaceholder />} />
+        <Route path="student-profile-editor" element={<StudentProfileEditor />} />
         <Route path="study-guide" element={<StudyGuidePlaceholder />} />
         <Route path="video-lecture" element={<VideoLecturePlaceholder />} />
         <Route path="projects">
